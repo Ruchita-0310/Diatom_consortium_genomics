@@ -6392,11 +6392,18 @@ Phylogenetic interpretation should therefore focus on tree placement and branch 
 ---
 
 <details>
-<summary><strong>26. Expression of Deer Lake <em>Nitzschia</em> ORFs relative to MMETSP culture transcriptomes</strong> - DIAMOND, seqkit, Python, pandas, NumPy, and Matplotlib</summary>
+<summary><strong>26. Expression of Deer Lake <em>Nitzschia</em> ORFs relative to MMETSP culture transcriptomes</strong> - DIAMOND, seqkit, EUKulele taxonomy, Python, pandas, NumPy, and Matplotlib</summary>
 
-This analysis asked whether alkaline relevant, fermentation, and DUF containing transcripts of the Deer Lake *Nitzschia* rank higher within their transcriptome than their orthologs rank within cultured eukaryote transcriptomes from the Marine Microbial Eukaryote Transcriptome Sequencing Project (MMETSP).
+This analysis asked whether alkaline relevant, fermentation, and DUF containing transcripts of the Deer Lake *Nitzschia* rank higher within their transcriptome than their orthologs rank within cultured transcriptomes from the Marine Microbial Eukaryote Transcriptome Sequencing Project (MMETSP).
 
 Raw TPM values are not comparable across independently generated studies. Each transcript was therefore ranked within its own transcriptome, and Deer Lake ranks were compared with the ranks of the best ortholog in each MMETSP culture library.
+
+Two references were used:
+
+```text
+diatom reference         171 diatom libraries (class Bacillariophyta); main comparison
+all eukaryote reference  all 645 MMETSP libraries; tests whether results depend on the lineages sampled
+```
 
 The analysis extends an earlier 742 gene comparison that used the same reference set and scripts (`01_build_reference.py`, `02_diamond.sh`, `03_compare.py`). Those three scripts are not part of this section and should be copied from:
 
@@ -6410,10 +6417,11 @@ The working directory was:
 /work/ebg_lab/eb/diatom_consortia/mmetsp_comparison
 ```
 
-Results of the expanded run were written to:
+Results were written to:
 
 ```text
-/work/ebg_lab/eb/diatom_consortia/mmetsp_comparison/expanded
+expanded/           all eukaryote reference
+expanded_diatom/    diatom reference
 ```
 
 The 742 gene results in the parent directory were not overwritten.
@@ -6425,6 +6433,8 @@ scripts/44_make_MMETSP_expanded_query.py
 scripts/45_MMETSP_enrichment_and_scatter.py
 scripts/46_plot_MMETSP_dumbbell_transcripts.py
 scripts/47_plot_MMETSP_dumbbell_modules.py
+scripts/48_MMETSP_diatom_lineage_check.py
+scripts/49_MMETSP_enrichment_simple.py
 ```
 
 Each script has editable paths and settings at the top and runs without command line arguments.
@@ -6439,7 +6449,7 @@ ref/ref_expression.tsv
 ref/ref_peptides.dmnd
 ```
 
-All 645 MMETSP libraries that passed the peptide to transcript consistency check were retained. No taxonomic or culture condition filter was applied (no `exclude_ids.txt` file was used), so the reference spans the eukaryotic lineages sampled by MMETSP. The Deer Lake ORFs were treated as diatom derived.
+All 645 MMETSP libraries that passed the peptide to transcript consistency check were retained. The all eukaryote reference applies no taxonomic or culture condition filter, so it spans the eukaryotic lineages sampled by MMETSP. The diatom reference is a subset of the same libraries and reuses the same DIAMOND search (Section 26.4).
 
 ### 26.2 Query gene sets
 
@@ -6511,7 +6521,7 @@ expanded/query_ids.txt
 expanded/dropped_orfs.tsv
 ```
 
-### 26.3 DIAMOND search and comparison with cultures
+### 26.3 DIAMOND search and comparison with all MMETSP libraries
 
 Query peptides were extracted from the TransDecoder peptide file and searched against the existing MMETSP DIAMOND database. The comparison was then run with `03_compare.py` inside `expanded/`.
 
@@ -6624,18 +6634,149 @@ Output:
 expanded/comparison_per_gene.tsv
 ```
 
-### 26.4 Enrichment of transcripts above cultures
+### 26.4 Diatom reference and lineage of the best hits
+
+The all eukaryote reference mixes diatoms with dinoflagellates, haptophytes, ciliates, green algae, and other lineages that differ in baseline expression. To test whether the result reflects Deer Lake physiology rather than lineage differences in the reference, the comparison was repeated against diatom libraries only.
+
+#### 26.4.1 Taxonomy of the MMETSP libraries
+
+Libraries were assigned to taxa with the MMETSP taxonomy table of the EUKulele database already used by nf-core/metatdenovo (Section 10):
+
+```text
+/home/ruchita.solanki/eukulele_db/mmetsp/taxonomy-table.txt
+```
+
+Columns used:
+
+```text
+Source_ID    MMETSP library ID
+Class        Bacillariophyta for diatoms
+Division, Order, Family, Genus
+```
+
+The table contains non UTF-8 characters in free text fields and is read as latin-1. `tax-table.txt` in the same folder holds the same columns with an extra index column.
+
+#### 26.4.2 Exclude list and lineage summary
+
+`48_MMETSP_diatom_lineage_check.py` reads the existing DIAMOND hits, keeps the best hit per ORF and library, and writes two files:
+
+```text
+expanded_diatom/exclude_ids.txt          every non diatom MMETSP library
+expanded/orf_lineage_summary.tsv         per ORF: libraries with an ortholog, diatom libraries,
+                                         fraction diatom, best hit class and genus, best diatom identity
+```
+
+Run:
+
+```bash
+cd /work/ebg_lab/eb/diatom_consortia/mmetsp_comparison
+conda activate mmetsp
+export PYTHONNOUSERSITE=1
+
+python3 scripts/48_MMETSP_diatom_lineage_check.py
+```
+
+Observed output:
+
+```text
+Diatom libraries in metadata: 179
+Libraries written to exclude list: 499
+
+Robust transcripts by group and call:
+                       n  median_frac_diatom  median_diatom_libs  best_hit_diatom
+group        higher
+DUF          False   785               0.484                93.0            0.439
+             True      9               0.690                23.0            0.444
+alkaline     False   127               0.392               111.0            0.496
+             True      8               0.410                96.0            0.500
+fermentation False    53               0.392                30.0            0.283
+             True      8               0.386                25.5            0.750
+housekeeping False    59               0.247               134.0            0.271
+theme        False     3               0.321                17.0            0.000
+```
+
+No library in the hits lacked taxonomy. Housekeeping orthologs had a median diatom fraction of 0.25, close to the share of diatom libraries in MMETSP, as expected for universal genes. Fermentation orthologs had a median diatom fraction of 0.39, so most of their all eukaryote reference came from other lineages.
+
+Robust transcripts called higher against all libraries, with the lineage of their best hit:
+
+```bash
+python3 -c "
+import pandas as pd
+d = pd.read_csv('expanded/orf_lineage_summary.tsv', sep='\t')
+d = d[d.call.str.startswith('HIGHER') & (d.n_libs >= 20) & (d.median_pident >= 50)]
+print(d[['orf','group','module','n_libs','n_diatom_libs','best_hit_lineage','best_hit_genus','best_hit_pident','best_diatom_pident']].sort_values('group').to_string(index=False))
+"
+```
+
+Six of the eight higher fermentation transcripts had a diatom best hit, including both pyruvate formate lyase ORFs (`NODE_751.p1`, `NODE_859.p1`; best hit *Nitzschia*). The other two (`NODE_2817.p1`, `NODE_2576.p2`) had their best hit in *Kryptoperidinium*, as did several alkaline and DUF transcripts (74 to 95% identity).
+
+*Kryptoperidinium* is a dinotom, a dinoflagellate that retains a diatom endosymbiont with a transcriptionally active nucleus. Its libraries therefore contain diatom endosymbiont transcripts, and hits to them are consistent with diatom origin. A single best hit cannot exclude a host gene acquired from diatoms by gene transfer; confirming endosymbiont origin for a specific gene would require a gene tree. The class level `best_hit_diatom` fraction counts *Kryptoperidinium* as non diatom and therefore underestimates diatom origin.
+
+Dinotom libraries were kept in the exclude list. They combine host and endosymbiont transcripts, so their within library ranks are not comparable with those of diatom cultures.
+
+#### 26.4.3 Comparison against diatom libraries
+
+`03_compare.py` did not apply `exclude_ids.txt`: a first run returned call counts identical to the all eukaryote run. Non diatom hits were therefore removed from `hits.tsv` directly. Each ortholog is still ranked within its own library, so filtering the hits is sufficient and no new DIAMOND search is needed.
+
+```bash
+cd /work/ebg_lab/eb/diatom_consortia/mmetsp_comparison/expanded_diatom
+
+# write a new hits.tsv, not through a symlink to the all eukaryote hits
+rm -f hits.tsv
+awk -F'\t' 'NR==FNR {ex[$1]=1; next}
+            {split($2, a, "__"); if (!(a[1] in ex)) print}' \
+    exclude_ids.txt ../expanded/hits.tsv > hits.tsv
+
+ln -sfn ../ref ref
+ln -sfn ../expanded/query_genes.tsv query_genes.tsv
+cp -f ../03_compare.py .
+
+python3 03_compare.py
+```
+
+Diatom libraries with at least one hit:
+
+```bash
+cut -f2 hits.tsv | cut -d_ -f1 | sort -u | wc -l
+```
+
+```text
+171
+```
+
+Observed results:
+
+```text
+not scored (<5 libraries)                6923
+within reference range                   1445
+lower than references                    1079
+higher by rank only                       400
+HIGHER than references (both metrics)      93
+
+Housekeeping sanity check: median delta_pct = -9.1
+```
+
+Output:
+
+```text
+expanded_diatom/comparison_per_gene.tsv
+```
+
+### 26.5 Enrichment of transcripts above cultures
 
 Enrichment was tested on robust transcripts only:
 
 ```text
-robust     orthologs in >= 20 MMETSP libraries and median identity >= 50%
+robust     median identity >= 50% and orthologs in
+           >= 10 libraries (diatom reference) or >= 20 libraries (all eukaryote reference)
 higher     called HIGHER than references on both metrics
 ```
 
+The diatom threshold is lower because each ortholog is found in fewer libraries. Fermentation transcripts have a median of about 25 diatom libraries, so most remain scored.
+
 RuBisCO was set aside as a technical case because it is plastid encoded and depleted in poly(A) selected MMETSP libraries. Housekeeping ORFs were excluded from the tests.
 
-`45_MMETSP_enrichment_and_scatter.py` performs one sided Fisher exact tests at two levels:
+One sided Fisher exact tests were performed at two levels:
 
 ```text
 group level      each group against all other scored transcripts, per ORF and per contig
@@ -6645,39 +6786,58 @@ module level     each alkaline module, fermentation Pfam, and DUF family with >=
 
 ORFs on the same contig are not independent, so the contig level test is the conservative result.
 
-Run:
+The all eukaryote results were produced with `45_MMETSP_enrichment_and_scatter.py`, which also draws the supplementary scatter plot:
 
 ```bash
 python3 scripts/45_MMETSP_enrichment_and_scatter.py
 ```
 
-Observed group level results:
-
-| Group | ORFs higher / scored | P (ORF) | Contigs higher / scored | P (contig) |
-| --- | ---: | ---: | ---: | ---: |
-| Fermentation | 8 / 61 | 1.5e-05 | 6 / 59 | 4.0e-04 |
-| Alkaline candidates | 4 / 126 | 0.28 | 3 / 123 | 0.40 |
-| DUF | 9 / 794 | 1.00 | 9 / 791 | 1.00 |
-| Other themes | 0 / 3 | 1.00 | 0 / 3 | 1.00 |
+The diatom results were produced with `49_MMETSP_enrichment_simple.py`, which runs the same tests without scipy (the Fisher test is computed exactly from hypergeometric probabilities). On the all eukaryote table it reproduces the results of script 45 exactly. Set `RUN` and `MIN_LIBS` at the top:
 
 ```text
-RuBisCO set aside as technical: 9 scored, 4 higher
+RUN = "expanded_diatom", MIN_LIBS = 10     diatom reference
+RUN = "expanded",        MIN_LIBS = 20     all eukaryote reference
 ```
 
-No individual module or DUF family passed a false discovery rate of 0.05. DUF1257 was the strongest family (2 of 5 transcripts higher).
+```bash
+python3 scripts/49_MMETSP_enrichment_simple.py
+```
+
+Observed group level results:
+
+| Group | Reference | ORFs higher / scored | P (ORF) | Contigs higher / scored | P (contig) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Fermentation | Diatoms | 13 / 66 | 5.0e-09 | 10 / 61 | 5.5e-07 |
+| Fermentation | All eukaryotes | 8 / 61 | 1.5e-05 | 6 / 59 | 4.0e-04 |
+| Alkaline candidates | Diatoms | 6 / 135 | 0.18 | 5 / 131 | 0.21 |
+| Alkaline candidates | All eukaryotes | 4 / 126 | 0.28 | 3 / 123 | 0.40 |
+| DUF | Diatoms | 13 / 906 | 1.00 | 12 / 899 | 1.00 |
+| DUF | All eukaryotes | 9 / 794 | 1.00 | 9 / 791 | 1.00 |
+| Other themes | Diatoms | 0 / 4 | 1.00 | 0 / 4 | 1.00 |
+| Other themes | All eukaryotes | 0 / 3 | 1.00 | 0 / 3 | 1.00 |
+
+```text
+RuBisCO set aside as technical: 9 scored, 5 higher (diatoms); 9 scored, 4 higher (all eukaryotes)
+```
+
+The fermentation module was enriched against both references and more strongly against diatoms. No individual module or DUF family passed a false discovery rate of 0.05 with either reference. Against diatoms, the strongest were ADH_Fe_C and glycerol-3-P dehydrogenase (2 of 3 transcripts higher each, q = 0.076); against all eukaryotes, DUF1257 (2 of 5).
+
+Pending: the diatom comparison with `MIN_LIBS = 20`, to separate the effect of the reference from that of the threshold.
 
 Outputs:
 
 ```text
 expanded/enrichment_modules.tsv
 expanded/Fig_MMETSP_all_genes_scatter.png
+expanded_diatom/enrichment_groups.tsv
+expanded_diatom/enrichment_modules.tsv
 ```
 
 The scatter plot shows all scored transcripts against the 1:1 line and is intended as a supplementary figure.
 
-### 26.5 Consistency with the 742 gene run
+### 26.6 Consistency with the 742 gene run
 
-All 18 robust transcripts called higher in the 742 gene run were also called higher in the expanded run:
+All 18 robust transcripts called higher in the 742 gene run were also called higher in the expanded run against all libraries:
 
 ```bash
 python3 -c "
@@ -6690,7 +6850,7 @@ print(m.to_string(index=False))
 "
 ```
 
-### 26.6 Annotation checks of the fermentation transcripts
+### 26.7 Annotation checks of the fermentation transcripts
 
 The `Pfam_Name` column of the master table does not always contain the strongest Pfam hit. Fermentation transcripts were therefore checked against the full HMMER domain table:
 
@@ -6704,26 +6864,37 @@ Findings used for figure labels:
 
 | ORF | Evidence | Label |
 | --- | --- | --- |
-| `NODE_751.p1`, `NODE_859.p1` | PFL-like (PF02901, E ~ 1e-160) and Gly_radical (PF01228, E ~ 1e-34); KO K00656 | Pyruvate formate lyase |
+| `NODE_751.p1`, `NODE_859.p1` | PFL-like (PF02901, E ~ 1e-160) and Gly_radical (PF01228, E ~ 1e-34); KO K00656; best MMETSP hit *Nitzschia* | Pyruvate formate lyase |
 | `NODE_859.p1` | also Radical_SAM (PF04055) and Fer4_12 (PF13353) | possible fusion or assembly chimera; not resolved |
 | `NODE_2817.p1` | KO K21990/K21993, eggNOG formate transporter; Pfam DUF6113 | Formate transporter |
 | `NODE_2594.p2` | ADH_Fe_C; KO K00001, but ko_definition gives the bifunctional AdhE | Aldehyde/alcohol dehydrogenase |
 
 The KO and ko_definition of `NODE_2594.p2` disagree, so the protein is not labelled AdhE.
 
-### 26.7 Dumbbell figures
+### 26.8 Dumbbell figures
 
-Two dumbbell figures were produced from `expanded/comparison_per_gene.tsv`. Both use a logarithmic axis in (100 − percentile) so that highly expressed transcripts are spread out rather than compressed near the 100th percentile.
+Both dumbbell figures use a logarithmic axis in (100 − percentile) so that highly expressed transcripts are spread out rather than compressed near the 100th percentile.
 
-The transcript level figure shows every robust higher transcript, one row per contig, one RuBisCO row, and the most expressed housekeeping copy per KO:
+The transcript level figure, from the all eukaryote comparison, shows every robust higher transcript, one row per contig, one RuBisCO row, and the most expressed housekeeping copy per KO:
 
 ```bash
 python3 scripts/46_plot_MMETSP_dumbbell_transcripts.py
 ```
 
-The module level figure, used as the main figure, shows one row per function from the alkaline modules figure, the fermentation functions, DUF families containing a higher transcript, and the housekeeping reference:
+The module level figure shows one row per function from the alkaline modules figure, the fermentation functions, DUF families containing a higher transcript, and the housekeeping reference. The diatom reference is the main figure and the all eukaryote reference the supplementary figure. `REFERENCE` at the top of the script selects the input:
+
+```text
+REFERENCE = "diatom"   comparison_per_gene_diatom.tsv, robust >= 10 libraries   (main figure)
+REFERENCE = "all"      comparison_per_gene.tsv, robust >= 20 libraries          (supplementary figure)
+```
+
+The script runs on a laptop. `WORK` must hold `alkaline_adaptation_candidates.csv` and both comparison tables; the diatom table is renamed on copying:
 
 ```bash
+scp ruchita.solanki@arc.ucalgary.ca:/work/ebg_lab/eb/diatom_consortia/mmetsp_comparison/expanded_diatom/comparison_per_gene.tsv comparison_per_gene_diatom.tsv
+scp ruchita.solanki@arc.ucalgary.ca:/work/ebg_lab/eb/diatom_consortia/mmetsp_comparison/expanded/comparison_per_gene.tsv .
+scp ruchita.solanki@arc.ucalgary.ca:/work/ebg_lab/eb/diatom_consortia/mmetsp_comparison/alkaline_adaptation_candidates.csv .
+
 python3 scripts/47_plot_MMETSP_dumbbell_modules.py
 ```
 
@@ -6731,27 +6902,35 @@ Rules of the module level figure:
 
 ```text
 row transcript       most expressed robust transcript of the function, regardless of its call
-DUF rows             only families with a higher transcript; the row shows that transcript
-not compared         functions without a robust transcript show only the Deer Lake point, in pink
+DUF rows             only families with a higher transcript against the chosen reference;
+                     the row shows that transcript
+culture range        light grey bar (interquartile range) with a dark tick (median)
+Deer Lake point      filled when the transcript ranks above cultures, open when within or below
+not compared         functions without a robust transcript show only the Deer Lake point, in magenta
 right column         number of MMETSP libraries with an ortholog of the row transcript
 x axis               expression percentile within transcriptome, log scale toward 100
 ```
+
+The dark line that joined the culture median to the Deer Lake point in earlier versions was removed, because it carried no information and made the figure harder to read. Against the diatom reference, the figure has 12 DUF rows instead of 8, because more DUF families contain a transcript above cultures.
+
 Outputs:
 
 ```text
 expanded/Fig_MMETSP_dumbbell_expanded.png
 expanded/dumbbell_rows.tsv
-expanded/Fig_MMETSP_dumbbell_modules.png
-expanded/dumbbell_modules_rows.tsv
+Fig_MMETSP_dumbbell_modules_diatom.png
+dumbbell_modules_rows_diatom.tsv
+Fig_MMETSP_dumbbell_modules_all.png
+dumbbell_modules_rows_all.tsv
 ```
 
-The row tables list every plotted value, including `k_higher` and `n_scored` for each function, so that each point can be checked against `comparison_per_gene.tsv`. Figures are saved as 1000 dpi PNG files.
+The row tables list every plotted value, including `k_higher` and `n_scored` for each function, so that each point can be checked against the comparison tables. Figures are saved as 1000 dpi PNG files.
 
-### 26.8 Interpretation
+### 26.9 Interpretation
 
 The analysis can support wording such as:
 
-> Expression of canonical inorganic carbon and ion homeostasis genes was within the range of MMETSP culture transcriptomes, whereas a pyrophosphate dependent glycolysis and fermentation module ranked above cultures more often than other scored transcripts.
+> Expression of canonical inorganic carbon and ion homeostasis genes was within the range of cultured diatoms, whereas a pyrophosphate dependent glycolysis and fermentation module ranked above cultures more often than other scored transcripts. The pattern was the same against all MMETSP eukaryotes.
 
 It does not establish:
 
@@ -6760,6 +6939,7 @@ differential expression or induction (one condition was compared with other stud
 a per gene statistical test (the 90th percentile is a threshold, not a P value)
 the cause of the fermentation signal (darkness, low oxygen, or medium cannot be separated)
 biological relevance of RuBisCO ranks (plastid transcripts are depleted in poly(A) libraries)
+endosymbiont origin of genes with a Kryptoperidinium best hit (a best hit is not a gene tree)
 links to the seasonal environmental 18S data (the transcriptome derives from the enrichment culture)
 ```
 
