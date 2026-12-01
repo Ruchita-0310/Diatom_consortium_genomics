@@ -21,7 +21,7 @@ MetaBAT2 binning, CheckM2, GTDB-Tk and MetaEuk classification
    ↓
 Organelle identification and nuclear enriched diatom genome
    ↓
-18S rRNA, plastid 16S rRNA and rbcL phylogenies
+18S rRNA and plastid 16S rRNA phylogenies
    ↓
 BRAKER4 ET gene prediction and functional annotation
    ↓
@@ -33,7 +33,7 @@ Comparison with four reference diatom genomes
    ↓
 Reciprocal best hit analysis of expressed ORFs
    ↓
-Expression comparison with MMETSP culture transcriptomes
+Expression comparison with MMETSP diatom and all eukaryote culture transcriptomes
    ↓
 Hi C contact network of the consortium
    ↓
@@ -54,7 +54,7 @@ Nuclear genes were predicted with BRAKER4 in ET mode using RNA-seq evidence (15,
 
 ## Phylogeny
 
-The diatom was placed with three markers: nuclear 18S rRNA from the metatranscriptome, and plastid 16S rRNA and *rbcL* from the plastid genome. Alignments were made with Clustal Omega, trimmed with TrimAl and analysed with IQ-TREE 2.
+The diatom was placed with two markers: nuclear 18S rRNA from the metatranscriptome and plastid 16S rRNA from the plastid genome. Alignments were made with Clustal Omega, trimmed with TrimAl and analysed with IQ-TREE 2.
 
 ---
 
@@ -91,7 +91,12 @@ The 14,941 genes were compared with four reference diatoms:
 
 Alkaline relevant, fermentation and DUF containing ORFs, plus housekeeping genes, were searched with DIAMOND against 645 MMETSP culture transcriptomes. Each Deer Lake ORF and its best ortholog in each culture library were ranked within their own transcriptome. A transcript was called higher than cultures when it exceeded the 90th percentile of culture libraries both in rank and relative to housekeeping genes.
 
-Enrichment of higher transcripts was tested per group and per module with one sided Fisher exact tests. Results are shown as transcript level and module level dumbbell figures.
+Two references were compared:
+
+- **Diatom reference (main comparison):** 171 diatom libraries (class Bacillariophyta), assigned with the EUKulele MMETSP taxonomy table. Libraries of the dinotom *Kryptoperidinium* were excluded, because they mix host transcripts with those of its diatom endosymbiont.
+- **All eukaryote reference:** all 645 libraries, used to test whether results depend on the lineages sampled.
+
+Enrichment of higher transcripts was tested per group and per module with one sided Fisher exact tests, at the ORF and contig level. The fermentation module was enriched against both references, and more strongly against diatoms. Results are shown as module level dumbbell figures (diatom reference in the main text, all eukaryote reference as a supplementary figure) and a transcript level dumbbell figure.
 
 ---
 
@@ -119,7 +124,7 @@ A full length environmental 18S consensus was reconstructed from the best covere
 | Gene prediction and annotation | BRAKER4, STAR, DIAMOND, InterProScan, eggNOG mapper, KOfam, HMMER/Pfam |
 | Transcriptomics | nf-core/metatdenovo, SPAdes, TransDecoder |
 | Repeats and comparative genomics | RepeatModeler, RepeatMasker, BLAST+, OrthoFinder |
-| MMETSP comparison | DIAMOND, seqkit |
+| MMETSP comparison | DIAMOND, seqkit, EUKulele MMETSP taxonomy |
 | Hi C | BWA-MEM, samtools, YaHS, NetworkX |
 | Seasonal 18S | BBMap, samtools, SILVA SSU 138.2 |
 | Analysis and figures | Python, pandas, NumPy, SciPy, Matplotlib |
