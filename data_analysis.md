@@ -6891,6 +6891,11 @@ REFERENCE = "all"      comparison_per_gene.tsv, robust >= 20 libraries          
 The script runs on a laptop. `WORK` must hold `alkaline_adaptation_candidates.csv` and both comparison tables; the diatom table is renamed on copying:
 
 ```bash
+scp ruchita.solanki@arc.ucalgary.ca:/work/ebg_lab/eb/diatom_consortia/mmetsp_comparison/alkaline_adaptation_candidates.csv .
+scp ruchita.solanki@arc.ucalgary.ca:/work/ebg_lab/eb/diatom_consortia/mmetsp_comparison/expanded/comparison_per_gene.tsv .
+scp ruchita.solanki@arc.ucalgary.ca:/work/ebg_lab/eb/diatom_consortia/mmetsp_comparison/expanded_diatom/comparison_per_gene.tsv comparison_per_gene_diatom.tsv
+pip install pandas numpy matplotlib
+
 python3 scripts/47_plot_MMETSP_dumbbell_modules.py
 ```
 
