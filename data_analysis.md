@@ -7087,7 +7087,7 @@ High confidence Hi C contacts     none for the four contigs
 
 `contig_5692` carried a transcription repair coupling factor, a bacterial protein, and is a candidate bacterial contig in the diatom bin. Its gene content has not yet been inspected.
 
-### 27.9 Distribution of the transporters in other diatoms
+### 27.9 Search of the query families against UniProtKB Bacillariophyta
 
 Sections 27.9 and 27.10 were run interactively from the working directory with `BASE=/work/ebg_lab/eb/diatom_consortia` set. The labelled query set was searched against the UniProtKB Bacillariophyta database built in Section 14:
 
@@ -7116,7 +7116,7 @@ Ten highest identity diatom hits per family:
 
 No diatom protein in UniProtKB resembled a Mrp antiporter more closely than mitochondrial complex I subunits. The NaPtype family was related to a diatom class of Na+ transporting P-type ATPases.
 
-### 27.10 Diatom type Na+ P-type ATPases in the Deer Lake diatom
+### 27.10 UniProtKB diatom Na+ P-type ATPases searched against the Deer Lake diatom
 
 Diatom Na+ P-type ATPases were extracted from UniProtKB Bacillariophyta and searched against the Deer Lake proteins and ORFs:
 
