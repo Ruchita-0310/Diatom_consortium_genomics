@@ -84,6 +84,8 @@ Swiss-Prot class comparison and contig gene content review
 Diatom Na+ P-type ATPase search with UniProtKB Bacillariophyta
    ↓
 Profile HMM screen of the five transporter families
+   ↓
+Removal of bacterial bins (bin33, bin6) and updated genome statistics
 ```
 ---
 
@@ -110,6 +112,7 @@ The workflow used Conda environments, Singularity containers, and local HPC modu
 | Environmental 18S consensus      | BBMap, samtools (consensus), Clustal Omega, TrimAl, IQ-TREE 2, Python                                                                   |
 | MMETSP expression comparison     | MMETSP Zenodo reassembly, DIAMOND, seqkit, EUKulele MMETSP taxonomy, HMMER/Pfam, Python, pandas, NumPy, Matplotlib |
 | Alkaliphily transporter screen   | DIAMOND, HMMER, seqkit, minimap2, UniProtKB/Swiss-Prot, UniProtKB Bacillariophyta, Python, pandas |
+| Bacterial bin removal            | GTDB-Tk, CheckM2, MetaEuk, seqkit, BUSCO, awk |
 
 ---
 
@@ -901,6 +904,9 @@ not soft-masked
 ```
 Because the genome was not pre-masked, the `genome_masked` column in `samples.csv` was left empty and internal repeat masking was enabled in `config.ini`.
 ### 13.5 BUSCO assessment of the BRAKER4 genome input
+
+> Values in this section were calculated before removal of the bacterial bins `bin33` and `bin6`. Updated values are given in Section 28.
+
 Genome completeness was assessed before gene prediction using BUSCO v6.0.0 and the stramenopiles_odb12 lineage dataset.
 ```bash
 busco \
@@ -1096,6 +1102,9 @@ grep -n "\*" DL_diatom.braker4.ET.proteins.faa | head
 This command searches the predicted protein FASTA for internal stop codons.
 No internal stop codons were detected.
 ### 13.12 BUSCO assessment of the final protein set
+
+> Values in this section were calculated before removal of the bacterial bins `bin33` and `bin6`. Updated values are given in Section 28.
+
 ```bash
 busco \
     -i DL_diatom.braker4.ET.proteins.faa \
@@ -1691,6 +1700,9 @@ sort -k4,4nr organelle_coverage_per_contig.tsv | head -n 50
 ```
 This command lists the strongest organelle-like candidate contigs.
 ### 15.5 Remove organelle-like contigs
+
+> Values in this section were calculated before removal of the bacterial bins `bin33` and `bin6`. Updated values are given in Section 28.
+
 Contigs were classified as organelle-like if at least 70% of the contig length aligned to the chloroplast or mitochondrial reference.
 ```bash
 awk '$4 >= 70 {print $1}' organelle_coverage_per_contig.tsv \
@@ -3408,6 +3420,9 @@ The OrthoFinder analysis is retained as a secondary protein level comparison. Th
 
 ### 19.14 Plastid quality control and corrected OrthoFinder rerun
 
+> Values in this section were calculated before removal of the bacterial bins `bin33` and `bin6`. Updated values are given in Section 28.
+
+
 Inspection of photosynthesis related models identified residual plastid derived contigs in the nuclear enriched assembly. Four protein-bearing contigs were removed from the final Deer Lake nuclear query:
 
 ```text
@@ -4198,6 +4213,9 @@ Total: 52,111
 These values are alignment counts, not unique Deer Lake gene counts.
 
 ### 21.4 Master gene table
+
+> Values in this section were calculated before removal of the bacterial bins `bin33` and `bin6`. Updated values are given in Section 28.
+
 
 The metadata map used for Deer Lake annotation and expression was:
 
@@ -7420,6 +7438,304 @@ biological absence from the diatom (the assembly is ~86% complete by BUSCO)
 that g12673 performs a role in alkaline adaptation
 the origin of the five contigs carrying bacterial-like genes
 the origin of four metatranscriptome ORFs with 59 to 75% identity to diatom Na+ ATPases
+```
+
+</details>
+
+---
+
+<details>
+<summary><strong>28. Removal of bacterial bins from the diatom genome and updated genome statistics</strong> - GTDB-Tk, CheckM2, MetaEuk, seqkit, BUSCO, awk</summary>
+
+The `18_diatom.fasta` genome was assembled from MetaBAT2 bins and contig sets selected during iterative curation (`1_diatom.fasta` to `18_diatom.fasta`). `bin33.fa` was added at `8_diatom.fasta` because it raised genome mode BUSCO completeness, and `bin6.fa` was added at `4_diatom.fasta`. Both bins were later found to be bacterial and were removed. The cleaned genome replaces `18_diatom.fasta` for all statistics reported in this section; the original files were not modified.
+
+### 28.1 Classification of the two bins
+
+| Bin | Contigs | Size | GTDB-Tk | CheckM2 completeness / contamination | MetaEuk contig taxonomy |
+| --- | ---: | ---: | --- | --- | --- |
+| `bin33.fa` | 36 | 2.16 Mb | Alphaproteobacteria; Rickettsiales | 90.5% / 8.8% | 36 of 36 contigs Bacteria |
+| `bin6.fa` | 4 | 0.25 Mb | Rhodobacteraceae; *Pararhodobacter* | 3.8% / 0.0% | 154 of 157 classified ORFs Bacteria |
+
+The eukaryotic bins in the genome (`bin53`, `bin27`, `bin47`, `bin13`, `bin40`, `bin1`, `bin64`) were classified as Eukaryota by MetaEuk; their GTDB-Tk labels (for example, Asgardarchaeota for `bin53`) are not informative because GTDB-Tk classifies only bacteria and archaea.
+
+### 28.2 Contig lists
+
+```bash
+BASE=/work/ebg_lab/eb/diatom_consortia
+BINS=${BASE}/MAGS_guppy/2_metabat2_bins/bins
+
+grep '>' ${BINS}/bin33.fa | sed 's/>//; s/ .*//' > ~/bin33_ids.txt     # 36 contigs
+grep '>' ${BINS}/bin6.fa  | sed 's/>//; s/ .*//' > ~/bin6_ids.txt      # 4 contigs
+cat ~/bin33_ids.txt ~/bin6_ids.txt > ~/remove_ids.txt                  # 40 contigs
+```
+
+### 28.3 Cleaned genome and nuclear enriched genome
+
+```bash
+cd ${BASE}
+seqkit grep -v -f ~/remove_ids.txt 18_diatom.fasta > 18_diatom_noBact.fasta
+seqkit stats -a -T 18_diatom_noBact.fasta
+
+cd ${BASE}/nuclear_genome_filtering_18_diatom
+seqkit grep -v -f ~/remove_ids.txt 18_diatom_nuclear_enriched.v1.fasta \
+    > 18_diatom_nuclear_enriched.v2.fasta
+seqkit stats 18_diatom_nuclear_enriched.v1.fasta 18_diatom_nuclear_enriched.v2.fasta
+```
+
+The 40 contigs contained 2,412,132 bp.
+
+### 28.4 BRAKER4 annotation filtering
+
+BRAKER4 had been run on the complete `18_diatom.fasta`. Gene models on the 40 contigs were removed by filtering, without rerunning BRAKER4:
+
+```bash
+GFF=${BASE}/metatranscriptomics/BRAKER4/final_annotation_ET/DL_diatom.braker4.ET.gff3
+PEP=${BASE}/metatranscriptomics/BRAKER4/final_annotation_ET/DL_diatom.braker4.ET.proteins.faa
+
+# genes, transcripts, and introns without the 40 contigs (organelle contigs retained)
+awk -F'\t' 'NR==FNR{r[$1]=1;next} !/^#/ && !($1 in r){
+    if($3=="gene")g++; if($3=="mRNA"||$3=="transcript")t++; if($3=="intron")i++}
+    END{printf "genes %d\ntranscripts %d\nintrons per transcript %.2f\n", g, t, i/t}' \
+    ~/remove_ids.txt ${GFF}
+
+# nuclear v2 annotation: 40 contigs plus the three organelle contigs removed
+(cat ~/remove_ids.txt; printf "contig_1443\ncontig_5628\ncontig_1647\n") > remove_v2_contigs.txt
+awk -F'\t' 'NR==FNR{r[$1]=1;next} /^##FASTA/{exit} /^#/ || !($1 in r)' \
+    remove_v2_contigs.txt ${GFF} > braker.18_diatom_nuclear_only.v2.gff3
+
+awk -F'\t' '$3=="mRNA"||$3=="transcript"{match($9,/ID=[^;]+/); print substr($9,RSTART+3,RLENGTH-3)}' \
+    braker.18_diatom_nuclear_only.v2.gff3 | sort -u > nuclear_v2_transcript_ids.txt
+seqkit grep -f nuclear_v2_transcript_ids.txt ${PEP} > DL_diatom.braker4.ET.nuclear_v2.proteins.faa
+```
+
+| Contig set | BRAKER4 genes |
+| --- | ---: |
+| Diatom nuclear contigs | 13,878 |
+| Organelle contigs (`contig_1443`, `contig_5628`, `contig_1647`) | 54 |
+| `bin33.fa` | 1,027 |
+| `bin6.fa` | 143 |
+| Total | 15,102 |
+
+### 28.5 BUSCO before and after removal
+
+Genome mode was run on both genomes with the same BUSCO release:
+
+```bash
+#!/bin/bash
+####### Reserve computing resources #############
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=32
+#SBATCH --time=120:00:00
+#SBATCH --mem=100G
+#SBATCH --output=busco_noBact_%j.out
+#SBATCH --error=busco_noBact_%j.err
+####### Run your script #########################
+set -euo pipefail
+
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate busco_v6
+
+cd /work/ebg_lab/eb/diatom_consortia
+mkdir -p busco_noBact
+cd busco_noBact
+
+for g in 18_diatom 18_diatom_noBact; do
+    busco \
+        -i ../${g}.fasta \
+        -l stramenopiles_odb12 \
+        -m genome \
+        -o busco_${g}_odb12 \
+        -c 32 \
+        --download_path /work/ebg_lab/eb/diatom_consortia/databases/busco \
+        --offline -f
+done
+
+grep -h "C:" busco_*_odb12/short_summary*.txt
+```
+
+Protein mode was run on the longest isoform of each gene:
+
+```bash
+for f in ${PEP} DL_diatom.braker4.ET.nuclear_v2.proteins.faa; do
+  o=$(basename $f .faa).longest.faa
+  seqkit fx2tab -n -i -l $f \
+    | awk -F'\t' '{g=$1; sub(/\.t[0-9]+$/,"",g); if($2>L[g]){L[g]=$2; B[g]=$1}} END{for(g in B) print B[g]}' \
+    > ${o%.faa}.ids
+  seqkit grep -f ${o%.faa}.ids $f > $o
+done
+
+for f in DL_diatom.braker4.ET.proteins.longest.faa DL_diatom.braker4.ET.nuclear_v2.proteins.longest.faa; do
+  busco -i $f -l stramenopiles_odb12 -m proteins -o busco_${f%.faa}_odb12 -c 8 \
+      --download_path ${BASE}/databases/busco --offline -f
+done
+```
+
+| Input | With `bin33` and `bin6` | Without |
+| --- | --- | --- |
+| Genome mode | C: 86.1% [S: 82.8%, D: 3.3%], F: 1.3%, M: 12.6% | C: 84.5% [S: 82.5%, D: 2.0%], F: 1.4%, M: 14.1% |
+| Proteins, longest isoform | C: 84.8% [S: 81.1%, D: 3.7%], F: 1.9%, M: 13.3% | C: 83.4% [S: 80.8%, D: 2.6%], F: 2.3%, M: 14.3% |
+
+All BUSCOs affected by the removal were located on `bin33.fa` contigs. They were conserved genes with bacterial homologs, including aminoacyl tRNA ligases, ribosomal protein L17, a peptide chain release factor, NADH dehydrogenase and succinate dehydrogenase flavoproteins, and enzymes of chorismate, folate, and nucleotide biosynthesis. Nine BUSCOs had a diatom copy and a `bin33` copy, and were therefore counted as duplicated.
+
+### 28.6 Functional annotation and expression counts
+
+```bash
+M=${BASE}/functional_annotation_swissprot/06_combined_annotation/DL_diatom_master_functional_annotation.tsv
+E=${BASE}/metatranscriptomics/transdecoder_to_braker_ID_bridge/CLEAN_REBUILD_FROM_RAW/07_expression/DL_diatom_master_functional_annotation_lengths_Average_TPM.tsv
+
+awk -F'\t' 'NR==FNR{r[$1]=1;next} ($3=="mRNA"||$3=="transcript") && !($1 in r){
+    match($9,/ID=[^;]+/); print substr($9,RSTART+3,RLENGTH-3)}' ~/remove_ids.txt ${GFF} \
+    > ~/keep_transcripts.txt
+
+# Swiss-Prot, Bacillariophyta, and InterProScan flags (columns 6, 7, 8)
+tr -d '\r' < ${M} | awk -F'\t' 'NR==FNR{k[$1]=1;next} FNR==1{next} ($1 in k){
+    n++; s+=tolower($6)~/^(yes|true|1)$/; b+=tolower($7)~/^(yes|true|1)$/; i+=tolower($8)~/^(yes|true|1)$/}
+    END{printf "%d proteins  SwissProt %d  Bacillariophyta %d  InterPro %d\n", n, s, b, i}' \
+    ~/keep_transcripts.txt -
+
+# proteins with Average_TPM
+tr -d '\r' < ${E} | awk -F'\t' 'NR==FNR{k[$1]=1;next}
+    FNR==1{for(i=1;i<=NF;i++) if($i ~ /Average_TPM/) c=i; next}
+    ($1 in k){n++; a+=($c!="" && $c!="NA")} END{printf "%d of %d\n", a, n}' \
+    ~/keep_transcripts.txt -
+```
+
+### 28.7 Repeat content of the nuclear enriched genome
+
+```bash
+RM=${BASE}/comparative_genomics/04_repeat_analysis/02_repeatmasker
+
+# total masked sequence (soft-masked bases)
+seqkit grep -v -f ~/remove_ids.txt ${RM}/DL_nuclear_genome.fasta.masked | grep -v '>' \
+  | awk '{t+=length($0); l+=gsub(/[acgtn]/,"")} END{printf "masked %d of %d bp (%.2f%%)\n", l, t, 100*l/t}'
+
+# interspersed repeats (merged intervals, excluding simple repeats, low complexity, satellites, and small RNAs)
+awk 'NR==FNR{r[$1]=1;next} FNR>3 && !($5 in r) &&
+     $11 !~ /^(Simple_repeat|Low_complexity|Satellite|rRNA|tRNA|snRNA|scRNA|srpRNA)/ {print $5"\t"$6"\t"$7}' \
+    ~/remove_ids.txt ${RM}/DL_nuclear_genome.fasta.out \
+  | sort -k1,1 -k2,2n \
+  | awk '{if($1==c && $2<=e){if($3>e)e=$3} else {if(c!="")t+=e-s+1; c=$1; s=$2; e=$3}}
+         END{t+=e-s+1; printf "interspersed %d bp (%.2f%%)\n", t, 100*t/79499640}'
+```
+
+The removed contigs contained almost no masked sequence, so repeat percentages increased only because the genome became smaller.
+
+### 28.8 Comparative gene tables
+
+```bash
+# BLASTN four comparator table (Section 21)
+cd ${BASE}/comparative_genomics/blastn_redo
+awk -F'\t' 'NR==FNR{r[$1]=1;next} FNR==1 || !($3 in r)' ~/remove_ids.txt \
+    DL_14941_genes_BLASTN_NI_SR_PT_TP_with_TPM.tsv \
+    > DL_nuclear_v2_genes_BLASTN_NI_SR_PT_TP_with_TPM.tsv
+
+# OrthoFinder table (Section 19.14)
+cd ${BASE}/comparative_genomics/orthofinder_results/DL_5species_orthofinder_v3_plastidQC/Results_Sep10/Orthogroups
+awk -F'\t' 'NR==FNR{r[$1]=1;next} FNR==1 || !($2 in r)' ~/remove_ids.txt \
+    DL_diatom_FINAL_gene_table_OrthoFinder_PT_TP_NI_SR_plastidQC.tsv \
+    > DL_diatom_FINAL_gene_table_OrthoFinder_PT_TP_NI_SR_nuclear_v2.tsv
+```
+
+Counts were recalculated with `tr -d '\r'` applied first, because the OrthoFinder table contained Windows line endings.
+
+Of the 14,941 curated genes, 1,168 were on the 40 contigs, leaving 13,773.
+
+| BLASTN (dc-megablast, E <= 1e-10) | Genes with a hit |
+| --- | ---: |
+| *N. inconspicua* | 5,703 (41.4%) |
+| *S. robusta* | 4,223 (30.7%) |
+| *P. tricornutum* | 3,756 (27.3%) |
+| *T. pseudonana* | 2,582 (18.7%) |
+| Any comparator | 6,344 (46.1%) |
+| No comparator hit | 7,429 (53.9%) |
+
+| OrthoFinder orthogroup sharing | Genes |
+| --- | ---: |
+| *N. inconspicua* | 9,976 (72.4%) |
+| *S. robusta* | 9,743 (70.7%) |
+| *P. tricornutum* | 7,817 (56.8%) |
+| *T. pseudonana* | 7,358 (53.4%) |
+| Any comparator | 10,800 (78.4%) |
+| None | 2,973 (21.6%) |
+
+Most removed genes (1,083 of 1,168) had no BLASTN hit to any comparator, and 938 shared no orthogroup with any comparator. The Panel A expression plot (Section 21.6) is regenerated from the nuclear v2 BLASTN table:
+
+```bash
+python scripts/26_plot_BLASTN_TPM_panelA.py \
+    --input DL_nuclear_v2_genes_BLASTN_NI_SR_PT_TP_with_TPM.tsv \
+    --out-prefix PanelA_BLASTN_TPM_v2
+```
+
+### 28.9 Updated genome summary
+
+| Component | Metric | Value |
+| --- | --- | --- |
+| Diatom assembly | Assembly size | 79,760,094 bp |
+| | Contigs | 2,970 |
+| | Contig N50 | 48 kb |
+| | Longest contig | 278,139 bp |
+| | GC content | 46.18% |
+| | BUSCO completeness, genome mode | C: 84.5% [S: 82.5%, D: 2.0%], F: 1.4%, M: 14.1%, n = 697 |
+| Nuclear enriched assembly | Assembly size | 79,499,640 bp |
+| | Contigs | 2,967 |
+| | Interspersed repeats | 56.20% |
+| | Total masked sequence | 57.03% |
+| Gene annotation | Genes | 13,932 |
+| | Transcripts (proteins) | 15,624 |
+| | Introns per transcript | 0.88 |
+| | BUSCO completeness, protein mode | C: 83.4% [S: 80.8%, D: 2.6%], F: 2.3%, M: 14.3%, n = 697 |
+| | Proteins with Bacillariophyta homologue | 12,940 (82.8%) |
+| | Proteins with InterPro domain | 11,887 (76.1%) |
+| | Proteins with Swiss-Prot homologue | 7,077 (45.3%) |
+| | Proteins matched by metatranscriptome ORFs | 11,490 (73.5%) |
+| | Curated nuclear genes | 13,773 |
+| Plastid candidate, contig_1443 | Length | 120,429 bp (trimmed from 155,928 bp) |
+| | GC content | 31.70% |
+| | Protein coding genes | 130 |
+| | tRNA genes | 29 |
+| | rRNA genes | 6 (two operons of 16S, 23S and 5S in the inverted repeat) |
+| | fastANI vs contig_4315 (mapped fragments) | 84.7% (19/51) |
+| | Long-read depth, mean / median | 96.7× / 83× |
+| | Long-read breadth | 87.30% |
+| Plastid candidate, contig_4315 | Length | 81,781 bp |
+| | GC content | 32.00% |
+| | Protein coding genes | 86 (74 with assigned function, 12 hypothetical) |
+| | tRNA genes | 23 |
+| | rRNA genes | 6 (two operons of 16S, 23S and 5S, one at each contig end) |
+| | fastANI vs contig_1443 (mapped fragments) | 84.7% (21/27) |
+| | Long-read depth, mean / median | 41.1× / 0× |
+| | Long-read breadth | 19.50% |
+| Mitochondrial candidate, contig_1647 | Length | 66,599 bp |
+| | GC content | 37.70% |
+| | Protein coding genes | 26 (cox1–3, cob, atp6, atp9, nad1–7, nad4L, nad9, nad11, tatC, 9 ribosomal proteins) |
+| | Unassigned ORFs | 61 |
+| | tRNA genes | 24 |
+| | rRNA genes | 2 |
+| | fastANI vs contig_5628 (mapped fragments) | 83.5% (3/22) |
+| | Long-read depth, mean / median | 214.4× / 31× |
+| | Long-read breadth | 99.70% |
+| Mitochondrial candidate, contig_5628 | Length | 37,927 bp |
+| | GC content | 25.90% |
+| | Protein coding genes | 25 (cox1–3, cob, atp6, atp9, nad1–7, nad4L, nad9, nad11, tatC, 8 ribosomal proteins) |
+| | Unassigned ORFs | 11 |
+| | tRNA genes | 25 |
+| | rRNA genes | 2 |
+| | fastANI vs contig_1647 (mapped fragments) | 81.5% (4/12) |
+| | Long-read depth, mean / median | 7.0× / 0× |
+| | Long-read breadth | 12.20% |
+
+### 28.10 Output files
+
+```text
+18_diatom_noBact.fasta
+nuclear_genome_filtering_18_diatom/18_diatom_nuclear_enriched.v2.fasta
+nuclear_genome_filtering_18_diatom/braker.18_diatom_nuclear_only.v2.gff3
+nuclear_genome_filtering_18_diatom/DL_diatom.braker4.ET.nuclear_v2.proteins.faa
+nuclear_genome_filtering_18_diatom/DL_diatom.braker4.ET.nuclear_v2.proteins.longest.faa
+busco_noBact/
+comparative_genomics/blastn_redo/DL_nuclear_v2_genes_BLASTN_NI_SR_PT_TP_with_TPM.tsv
+comparative_genomics/orthofinder_results/DL_5species_orthofinder_v3_plastidQC/Results_Sep10/Orthogroups/DL_diatom_FINAL_gene_table_OrthoFinder_PT_TP_NI_SR_nuclear_v2.tsv
 ```
 
 </details>
