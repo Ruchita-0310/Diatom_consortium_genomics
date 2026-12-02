@@ -7074,7 +7074,7 @@ done
 | `contig_4445` | 167,154 | complex I cluster: NuoF, NuoD, NuoG, NuoM, NuoJ, NuoN | HtpG, ribonuclease J, sigma 54, XerD, Trk potassium uptake |
 | `contig_5605` | 110,151 | `g13879`, `g13880` (cation-transporting ATPase F) | NhaP2, outer membrane porin F, DksA, DNA polymerase I, catalase-peroxidase, MgtE |
 
-The four contigs carried bacterial ribosomal proteins, RNA polymerase subunits, flagellar and cell envelope genes, and complete bacterial operons, with no eukaryotic genes among the neighbours listed. They were therefore treated as contigs with bacterial gene content and excluded from conclusions about the diatom. Their origin, bacterial contigs assigned to the diatom bin or bacterial gene clusters within diatom chromosomes, was not resolved; exon counts of BRAKER4 models (28 to 55% multi exon, compared with 46% across the bin) did not discriminate between the two. Several neighbouring genes carried Rickettsia type names (RP423, RP382, RP871, RC0549, RC0048, RF_0338). Because Rickettsiales hits were counted as mitochondria derived during MetaEuk contig classification (Section 7), this could have contributed to their assignment to the diatom bin.
+The four contigs carried bacterial ribosomal proteins, RNA polymerase subunits, flagellar and cell envelope genes, and complete bacterial operons, with no eukaryotic genes among the neighbours listed. These contigs are referred to below as contigs carrying bacterial-like genes. Their origin was not resolved; exon counts of BRAKER4 models (28 to 55% multi exon, compared with 46% across the assembly) did not distinguish between bacterial sequence and bacterial gene clusters within diatom chromosomes. Several neighbouring genes carried Rickettsia type names (RP423, RP382, RP871, RC0549, RC0048, RF_0338). Rickettsiales hits were counted as mitochondria derived during MetaEuk contig classification (Section 7).
 
 Two other properties were inspected and were not informative:
 
@@ -7094,7 +7094,7 @@ awk -F'\t' 'NR==1 || $2=="contig_5692"' $TABLE | cut -f1,2,5,6 | column -t -s $'
 grep -w contig_5692 ${BASE}/hic_bwa_separate_reads/03_tables/whole_assembly_contig_type_map.tsv
 ```
 
-Its 20 gene models included the chromosomal replication initiator DnaA, transcription repair coupling factor, diaminopimelate epimerase, MtaB, an OmpA like protein, an LptC related protein, a type IV pilin N terminal methylation site protein, Fic family proteins, a DDE transposase, and an integrase, together with two Rickettsia type proteins (R00383, RP505). `contig_5692` was therefore a fifth contig with bacterial gene content in the diatom bin. It carried no transporter of the five query families.
+Its 20 gene models included the chromosomal replication initiator DnaA, transcription repair coupling factor, diaminopimelate epimerase, MtaB, an OmpA like protein, an LptC related protein, a type IV pilin N terminal methylation site protein, Fic family proteins, a DDE transposase, and an integrase, together with two Rickettsia type proteins (R00383, RP505). `contig_5692` was therefore a fifth contig carrying bacterial-like genes. It carried no transporter of the five query families.
 
 ### 27.9 Search of the query families against UniProtKB Bacillariophyta
 
@@ -7159,8 +7159,8 @@ BRAKER4 proteins, best identity per protein:
 | Protein | Identity (%) | Alignment (aa) | Note |
 | --- | ---: | ---: | --- |
 | `g12673.t1` | 65.1 | 1,733 | diatom contig `contig_5345` |
-| `g13880.t1` | 47.2 | 267 | `contig_5605`, bacterial gene content |
-| `g13879.t1` | 44.8 | 279 | `contig_5605`, bacterial gene content |
+| `g13880.t1` | 47.2 | 267 | `contig_5605` |
+| `g13879.t1` | 44.8 | 279 | `contig_5605` |
 | `g2972.t1` | 35.6 | 284 | Ca2+ ATPase |
 | `g7559.t1`, `g10855.t1`, `g3647.t1` | 29.6 to 30.6 | 888 to 905 | Ca2+ ATPases |
 
@@ -7354,7 +7354,7 @@ Outputs:
 
 One ORF (MrpD) had no DIAMOND hit to the family sequences and was not classified.
 
-All mitochondrial hits were closer to Swiss-Prot complex I subunits. The six BRAKER4 proteins closer to a family were `g13879` and `g13880` on `contig_5605`, `g6982`, `g6983`, and `g6984` on `contig_3008`, and `g7946` on `contig_3500`, all on contigs with bacterial gene content (Section 27.8). `g6984` (MnhA2) is part of the Mrp cluster on `contig_3008` and passed the HMM threshold with a low score (43.2). The ambiguous protein was the Ca2+ ATPase `g2972` on `contig_1844`.
+All mitochondrial hits were closer to Swiss-Prot complex I subunits. The six BRAKER4 proteins closer to a family were `g13879` and `g13880` on `contig_5605`, `g6982`, `g6983`, and `g6984` on `contig_3008`, and `g7946` on `contig_3500`, all on contigs carrying bacterial-like genes (Section 27.8). `g6984` (MnhA2) is part of the Mrp cluster on `contig_3008` and passed the HMM threshold with a low score (43.2). The ambiguous protein was the Ca2+ ATPase `g2972` on `contig_1844`.
 
 The parent transcripts of the 81 ORFs classified as closer to a family or ambiguous were mapped to the whole assembly:
 
@@ -7387,39 +7387,39 @@ Not mapped                               27
 | `NODE_2327.p1` | `contig_4315` | 519 / 3,621 | 0 | NaPtype | 39.1 | Probable cation-transporting ATPase F | closer to family |
 | `NODE_2739.p1` | `contig_4315` | 519 / 3,427 | 0 | NaPtype | 38.5 | Probable cation-transporting ATPase F | closer to family |
 
-`NODE_1068.p1` was the transcript of the Ca2+ ATPase `g2972`. `NODE_2327.p1` and `NODE_2739.p1` were the highly covered transcripts identified in Section 27.10; only about 15% of each transcript aligned, ambiguously, to the plastid candidate `contig_4315`, and their source remains unresolved. The profile HMM screen therefore identified no family member among genes of eukaryotic contigs beyond those found by the DIAMOND screen.
+`NODE_1068.p1` was the transcript of the Ca2+ ATPase `g2972`. `NODE_2327.p1` and `NODE_2739.p1` were the highly covered transcripts identified in Section 27.10; only about 15% of each transcript aligned, ambiguously, to the plastid candidate `contig_4315`, and their source remains unresolved. The profile HMM screen therefore identified no family member beyond the contigs found by the DIAMOND screen.
 
 ### 27.12 Interpretation
 
 The analysis supports the following statements, which were reached independently by the DIAMOND and profile HMM searches:
 
 ```text
-No homolog of the Mrp-type Na+/H+ antiporter was detected among genes of eukaryotic
-contigs or in the mitochondrial or plastid contigs of the Deer Lake Nitzschia assembly.
-Diatom proteins similar to the Mrp families were mitochondrial complex I subunits, as in
-other diatoms in UniProtKB.
+Close homologs of the Mrp-type Na+/H+ antiporter and the soda lake Na+ transporting P-type
+ATPase were restricted to five contigs of the 18_diatom assembly (contig_3008, contig_3500,
+contig_4445, contig_5605, contig_5692) whose genes were predominantly bacterial-like.
 
-No homolog of the soda lake bacterial Na+ transporting P-type ATPase was detected among
-genes of eukaryotic contigs. The diatom encoded a diatom type Na+ P-type ATPase (g12673), which shared
-65% identity with diatom Na+ ATPases over its full length but only about 28% identity over
-about 200 aa with the soda lake family (E about 1e-6).
+No homolog was detected on the remaining contigs of the assembly or in the mitochondrial or
+plastid contigs. Diatom proteins similar to the Mrp families were mitochondrial complex I
+subunits, as in other diatoms in UniProtKB.
 
-Both soda lake transporters were encoded on contigs with bacterial gene content, and the
-P-type ATPase on contig_5605 (g13879) was transcribed (Average_TPM 366).
+The diatom encoded a diatom type Na+ P-type ATPase (g12673), which shared 65% identity with
+diatom Na+ ATPases over its full length but only about 28% identity over about 200 aa with
+the soda lake family (E about 1e-6), and was transcribed.
+
+The P-type ATPase g13879 on contig_5605 was transcribed (Average_TPM 366).
 ```
 
 Preferred manuscript wording:
 
-> Close homologs of the Mrp-type Na+/H+ antiporter and the Na+ transporting P-type ATPase associated with alkaliphily in soda lake bacteria were found only on contigs that also carried bacterial ribosomal protein, RNA polymerase, and flagellar genes, and not among genes of eukaryotic contigs of the Deer Lake *Nitzschia* assembly. The diatom encoded and transcribed a diatom type Na+ transporting P-type ATPase.
+> Close homologs of the Mrp-type Na+/H+ antiporter and the soda lake Na+ transporting P-type ATPase were restricted to five contigs of the Deer Lake *Nitzschia* assembly whose gene content was predominantly bacterial-like, including ribosomal proteins, RNA polymerase subunits, and complete operons. No homolog was detected on the remaining contigs or in the organelle genomes. The diatom also encoded and transcribed a diatom type Na+ P-type ATPase.
 
 The analysis does not establish:
 
 ```text
 biological absence from the diatom (the assembly is ~86% complete by BUSCO)
 that g12673 performs a role in alkaline adaptation
-the taxonomic identity of the bacterial population carrying the transporters
+the origin of the five contigs carrying bacterial-like genes
 the origin of four metatranscriptome ORFs with 59 to 75% identity to diatom Na+ ATPases
-whether contigs with bacterial gene content derive from bacteria or from diatom chromosomes
 ```
 
 </details>
