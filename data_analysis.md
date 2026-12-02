@@ -7259,6 +7259,5 @@ the origin of four metatranscriptome ORFs with 59 to 75% identity to diatom Na+ 
 whether contigs with bacterial gene content derive from bacteria or from diatom chromosomes
 ```
 
-Gene models on contigs with bacterial gene content in the `18_diatom` bin are also present in analyses built on that bin (Sections 13, 18, 19, and 21).
 
 </details>
