@@ -7085,7 +7085,14 @@ GC content                        39.72 to 41.07%; diatom bin 10th percentile 42
 High confidence Hi C contacts     none for the four contigs
 ```
 
-`contig_5692` carried a transcription repair coupling factor, a bacterial protein, and is a candidate bacterial contig in the diatom bin. Its gene content has not yet been inspected.
+`contig_5692`, also assigned to the diatom bin, was inspected in the same way:
+
+```bash
+awk -F'\t' 'NR==1 || $2=="contig_5692"' $TABLE | cut -f1,2,5,6 | column -t -s $'\t'
+grep -w contig_5692 ${BASE}/hic_bwa_separate_reads/03_tables/whole_assembly_contig_type_map.tsv
+```
+
+Its 20 gene models included the chromosomal replication initiator DnaA, transcription repair coupling factor, diaminopimelate epimerase, MtaB, an OmpA like protein, an LptC related protein, a type IV pilin N terminal methylation site protein, Fic family proteins, a DDE transposase, and an integrase, together with two Rickettsia type proteins (R00383, RP505). `contig_5692` was therefore a fifth bacterial contig in the diatom bin. It carried no transporter of the five query families.
 
 ### 27.9 Search of the query families against UniProtKB Bacillariophyta
 
@@ -7167,7 +7174,57 @@ diamond blastp -q results/g12673.faa -d results/queries_check \
 
 The seven NaPtype hits had 26.6 to 30.9% identity over 188 to 230 aa of the 1,701 aa protein (E = 7e-07 to 6e-06). `g12673` was therefore much closer to diatom Na+ ATPases (65.1% over 1,733 aa) than to the soda lake bacterial family.
 
-Ten metatranscriptome ORFs had 59.1 to 74.7% identity to diatom Na+ ATPases over 316 to 1,581 aa alignments. Their contig assignment and relationship to `g12673` remain to be resolved.
+Ten metatranscriptome ORFs had 59.1 to 74.7% identity to diatom Na+ ATPases over 316 to 1,581 aa alignments. Their parent transcripts were mapped to the whole assembly, and the ORFs were compared with `g12673`:
+
+```bash
+awk -F'\t' '$3 >= 59 {print $2}' results/diatomNa_vs_transcriptome_orfs.tsv | sort -u > results/NaORFs.txt
+
+sed 's/\.p[0-9]*$//' results/NaORFs.txt | sort -u \
+  | sed 's/^/^/; s/$/(_|\\s|$)/' > results/NaORF_transcripts.pat
+seqkit grep -r -f results/NaORF_transcripts.pat \
+  ${BASE}/metatranscriptomics/new_results/spades/spades.transcripts.fa > results/NaORF_transcripts.fa
+
+minimap2 -x splice:hq -t 8 \
+  ${BASE}/MAGS_guppy/1_sr_pypolca_output/pypolca_corrected.fasta \
+  results/NaORF_transcripts.fa > results/NaORF_transcripts.paf
+
+awk -F'\t' 'NR==FNR {type[$1]=$2; next} {print $1, $6, type[$6], $10"/"$2, $12}' OFS='\t' \
+  ${BASE}/hic_bwa_separate_reads/03_tables/whole_assembly_contig_type_map.tsv \
+  results/NaORF_transcripts.paf | sort -k1,1 -k4,4nr
+
+diamond blastp -q results/g12673.faa -d results/transcriptome_orfs \
+  --more-sensitive -e 1e-10 -k 20 \
+  --outfmt 6 qseqid sseqid pident length qlen slen evalue \
+  | grep -wFf results/NaORFs.txt
+```
+
+| ORF | Best mapped contig | Contig type | Matched bases / transcript length | MAPQ |
+| --- | --- | --- | --- | ---: |
+| `NODE_1120.p1` | `contig_5345` | diatom | 4,672 / 4,695 | 60 |
+| `NODE_2802.p1` | `contig_3953` | outside diatom bin | 3,360 / 3,398 | 60 |
+| `NODE_2689.p1` | `contig_3953` | outside diatom bin | 2,439 / 3,449 | 60 |
+| `NODE_1621.p1` | `contig_3953` | outside diatom bin | 615 / 4,118 | 60 |
+| `NODE_2161.p1`, `NODE_2291.p1` | `contig_3953` | outside diatom bin | 461 / 3,722 and 461 / 3,641 | 60 |
+| `NODE_2327.p1`, `NODE_2739.p1` | plastid contigs `contig_4315`, `contig_1443` | diatom | 519 / 3,621 and 519 / 3,427 | 0 |
+| `NODE_20012.p1`, `NODE_2737.p1` | not mapped | NA | NA | NA |
+
+`NODE_1120.p1` was the transcript of `g12673` (99.7% identity over 1,529 aa) and mapped across its full length to `contig_5345`. The diatom type Na+ ATPase was therefore transcribed.
+
+Five ORFs, including the transcripts from gene cluster g1612 with transcript coverage of about 360 to 380, derived from `contig_3953`, which lies outside the diatom bin. MetaBAT2 left this contig unbinned, and it was present in earlier versions of the curated diatom genome (`2_diatom.fasta` to `15_diatom.fasta`) but not in `18_diatom.fasta`. Its gene content was examined against Swiss-Prot:
+
+```bash
+grep -l ">contig_3953\b" ${BASE}/MAGS_guppy/2_metabat2_bins/bins/*.fa ${BASE}/MAGS_guppy/2_metabat2_bins/bins/*.fasta
+
+seqkit grep -p contig_3953 ${BASE}/MAGS_guppy/1_sr_pypolca_output/pypolca_corrected.fasta > results/contig_3953.fa
+diamond blastx -q results/contig_3953.fa -d $HOME/databases/swissprot/diamond/uniprot_sprot.dmnd \
+    --more-sensitive -e 1e-10 -F 15 --range-culling -k 1 -p 8 \
+    --outfmt 6 qstart qend pident length evalue stitle \
+    | sort -k1,1n > results/contig_3953_vs_swissprot.tsv
+```
+
+Of 24 Swiss-Prot best hits, 22 were bacterial proteins, including adjacent genes of the 2-oxoglutarate oxidoreductase (KorA, KorB) and the AtoS/AtoC two component system, a CzcB cation efflux protein, FabG, FabH, DNA polymerase IV, and a copper exporting P-type ATPase. `contig_3953` was therefore a bacterial contig. Bacterial P-type ATPase transcripts from this contig therefore resembled diatom Na+ ATPases at 59 to 75% identity.
+
+`NODE_2327.p1` and `NODE_2739.p1` had transcript coverage of about 18,600 and 19,700 but aligned only partially and ambiguously (MAPQ 0) to the plastid contigs. Their source, and that of the two unmapped ORFs, remains unresolved.
 
 ### 27.11 Interpretation
 
@@ -7199,5 +7256,6 @@ that g12673 performs a role in alkaline adaptation
 the taxonomic identity of the bacterial population carrying the transporters
 the origin of the metatranscriptome ORFs with 59 to 75% identity to diatom Na+ ATPases
 ```
+
 
 </details>
