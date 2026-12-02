@@ -7114,7 +7114,12 @@ Ten highest identity diatom hits per family:
 | MrpD_ast | 35.6 to 37.4 | NADH-ubiquinone oxidoreductase chain 4 and chain 5 |
 | NaPtype | 44.1 to 50.5 | Sodium/potassium exporting P-type ATPase 1; P-type sodium-transporting ATPase4; cation-transporting P-type ATPase |
 
-No diatom protein in UniProtKB resembled a Mrp antiporter more closely than mitochondrial complex I subunits. The NaPtype family was related to a diatom class of Na+ transporting P-type ATPases.
+No diatom protein in UniProtKB resembled a Mrp antiporter more closely than mitochondrial complex I subunits. The NaPtype family was related to diatom Na+ transporting P-type ATPases. The highest identity hits (44 to 50%) came from a 130 aa query fragment and covered about 100 aa. Full length soda lake proteins (922 to 1,005 aa) aligned with diatom P-type sodium transporting ATPase4 and related proteins from *Chaetoceros*, *Cyclostephanos*, *Cylindrotheca*, and *N. inconspicua* over 1,054 to 1,074 aa at 34 to 35% identity (E <= 1e-160), consistent with distant relatives within the P-type ATPase superfamily:
+
+```bash
+awk -F'\t' '$1 ~ /^NaPtype/' results/queries_vs_uniprot_bacillariophyta.tsv \
+    | sort -t$'\t' -k4,4nr | head -5 | cut -f1-8
+```
 
 ### 27.10 UniProtKB diatom Na+ P-type ATPases searched against the Deer Lake diatom
 
@@ -7150,7 +7155,17 @@ BRAKER4 proteins, best identity per protein:
 | `g2972.t1` | 35.6 | 284 | Ca2+ ATPase |
 | `g7559.t1`, `g10855.t1`, `g3647.t1` | 29.6 to 30.6 | 888 to 905 | Ca2+ ATPases |
 
-`g12673.t1` was annotated as P-type sodium-transporting ATPase4, had four exons and an Average_TPM of 6, and lay on `contig_5345` among eukaryotic genes, including RNA polymerase III subunit rpc1, exosome component RRP41, a 14-3-3 like protein, a kinesin motor domain protein, a cyclin like protein, and Myb and PHD domain proteins. It had no hit to any of the five soda lake query families at E <= 1e-10.
+`g12673.t1` was annotated as P-type sodium-transporting ATPase4, had four exons and an Average_TPM of 6, and lay on `contig_5345` among eukaryotic genes, including RNA polymerase III subunit rpc1, exosome component RRP41, a 14-3-3 like protein, a kinesin motor domain protein, a cyclin like protein, and Myb and PHD domain proteins. It had no hit to any of the five soda lake query families at E <= 1e-10. A direct search at a relaxed threshold detected only partial similarity to the NaPtype family:
+
+```bash
+seqkit grep -p g12673.t1 $BRAKER_PEP > results/g12673.faa
+diamond makedb --in 01_db/queries_labelled.faa -d results/queries_check
+diamond blastp -q results/g12673.faa -d results/queries_check \
+    --more-sensitive -e 1e-5 -k 10 \
+    --outfmt 6 qseqid sseqid pident length qlen slen evalue bitscore
+```
+
+The seven NaPtype hits had 26.6 to 30.9% identity over 188 to 230 aa of the 1,701 aa protein (E = 7e-07 to 6e-06). `g12673` was therefore much closer to diatom Na+ ATPases (65.1% over 1,733 aa) than to the soda lake bacterial family.
 
 Ten metatranscriptome ORFs had 59.1 to 74.7% identity to diatom Na+ ATPases over 316 to 1,581 aa alignments. Their contig assignment and relationship to `g12673` remain to be resolved.
 
@@ -7164,8 +7179,9 @@ nuclear, mitochondrial, or plastid genome. Diatom proteins similar to the Mrp fa
 mitochondrial complex I subunits, as in other diatoms in UniProtKB.
 
 No homolog of the soda lake bacterial Na+ transporting P-type ATPase was detected in the
-diatom genome. The diatom encoded a diatom type Na+ P-type ATPase (g12673) that had no hit
-to the soda lake family.
+diatom genome. The diatom encoded a diatom type Na+ P-type ATPase (g12673), which shared
+65% identity with diatom Na+ ATPases over its full length but only about 28% identity over
+about 200 aa with the soda lake family (E about 1e-6).
 
 Both soda lake transporters were encoded on bacterial contigs of the consortium, and the
 P-type ATPase on contig_5605 (g13879) was transcribed (Average_TPM 366).
@@ -7183,6 +7199,5 @@ that g12673 performs a role in alkaline adaptation
 the taxonomic identity of the bacterial population carrying the transporters
 the origin of the metatranscriptome ORFs with 59 to 75% identity to diatom Na+ ATPases
 ```
-
 
 </details>
