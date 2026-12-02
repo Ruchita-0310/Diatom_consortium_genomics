@@ -82,6 +82,8 @@ Soda lake transporter screen: Mrp antiporter and Na+ P-type ATPase
 Swiss-Prot class comparison and contig gene content review
    ↓
 Diatom Na+ P-type ATPase search with UniProtKB Bacillariophyta
+   ↓
+Profile HMM screen of the five transporter families
 ```
 ---
 
@@ -107,7 +109,7 @@ The workflow used Conda environments, Singularity containers, and local HPC modu
 | Seasonal 18S occurrence          | MEGAHIT, Barrnap, bedtools, BLAST+, SILVA SSU Ref NR99 138.2, BBMap, samtools, Python, pandas, Matplotlib                               |
 | Environmental 18S consensus      | BBMap, samtools (consensus), Clustal Omega, TrimAl, IQ-TREE 2, Python                                                                   |
 | MMETSP expression comparison     | MMETSP Zenodo reassembly, DIAMOND, seqkit, EUKulele MMETSP taxonomy, HMMER/Pfam, Python, pandas, NumPy, Matplotlib |
-| Alkaliphily transporter screen   | DIAMOND, seqkit, minimap2, UniProtKB/Swiss-Prot, UniProtKB Bacillariophyta, Python, pandas |
+| Alkaliphily transporter screen   | DIAMOND, HMMER, seqkit, minimap2, UniProtKB/Swiss-Prot, UniProtKB Bacillariophyta, Python, pandas |
 
 ---
 
@@ -6755,7 +6757,7 @@ links to the seasonal environmental 18S data (the transcriptome derives from the
 ---
 
 <details>
-<summary><strong>27. Screen for soda lake alkaliphily transporters in the Deer Lake diatom and consortium</strong> - DIAMOND, seqkit, minimap2, UniProtKB/Swiss-Prot, UniProtKB Bacillariophyta, Python, and pandas</summary>
+<summary><strong>27. Screen for soda lake alkaliphily transporters in the Deer Lake diatom and consortium</strong> - DIAMOND, HMMER, seqkit, minimap2, UniProtKB/Swiss-Prot, UniProtKB Bacillariophyta, Python, and pandas</summary>
 
 A comparative analysis of bacterial genomes from soda and non soda lakes identified two transporters that are enriched among alkaliphilic bacteria: a Mrp subfamily Na+/H+ antiporter and a putative Na+ transporting P-type ATPase. This analysis asked whether homologs of these transporters are encoded in the Deer Lake *Nitzschia* genome or expressed in the consortium metatranscriptome.
 
@@ -7072,7 +7074,7 @@ done
 | `contig_4445` | 167,154 | complex I cluster: NuoF, NuoD, NuoG, NuoM, NuoJ, NuoN | HtpG, ribonuclease J, sigma 54, XerD, Trk potassium uptake |
 | `contig_5605` | 110,151 | `g13879`, `g13880` (cation-transporting ATPase F) | NhaP2, outer membrane porin F, DksA, DNA polymerase I, catalase-peroxidase, MgtE |
 
-The four contigs carried bacterial ribosomal proteins, RNA polymerase subunits, flagellar and cell envelope genes, and complete bacterial operons, with no eukaryotic genes among the neighbours listed. They were therefore treated as contigs with bacterial gene content and excluded from conclusions about the diatom. Their origin, bacterial contigs assigned to the diatom bin or bacterial gene clusters within diatom chromosomes, was not resolved; exon counts of BRAKER4 models (28 to 55% multi exon, compared with 46% across the bin) did not discriminate between the two. Several neighbouring genes carried Rickettsia type names (RP423, RP382, RP871, RC0549, RC0048, RF_0338). Because Rickettsiales hits were counted as mitochondria derived during MetaEuk contig classification (Section 7), this may explain their assignment to the diatom bin; this has not been tested.
+The four contigs carried bacterial ribosomal proteins, RNA polymerase subunits, flagellar and cell envelope genes, and complete bacterial operons, with no eukaryotic genes among the neighbours listed. They were therefore treated as contigs with bacterial gene content and excluded from conclusions about the diatom. Their origin, bacterial contigs assigned to the diatom bin or bacterial gene clusters within diatom chromosomes, was not resolved; exon counts of BRAKER4 models (28 to 55% multi exon, compared with 46% across the bin) did not discriminate between the two. Several neighbouring genes carried Rickettsia type names (RP423, RP382, RP871, RC0549, RC0048, RF_0338). Because Rickettsiales hits were counted as mitochondria derived during MetaEuk contig classification (Section 7), this could have contributed to their assignment to the diatom bin.
 
 Two other properties were inspected and were not informative:
 
@@ -7157,8 +7159,8 @@ BRAKER4 proteins, best identity per protein:
 | Protein | Identity (%) | Alignment (aa) | Note |
 | --- | ---: | ---: | --- |
 | `g12673.t1` | 65.1 | 1,733 | diatom contig `contig_5345` |
-| `g13880.t1` | 47.2 | 267 | bacterial contig `contig_5605` |
-| `g13879.t1` | 44.8 | 279 | bacterial contig `contig_5605` |
+| `g13880.t1` | 47.2 | 267 | `contig_5605`, bacterial gene content |
+| `g13879.t1` | 44.8 | 279 | `contig_5605`, bacterial gene content |
 | `g2972.t1` | 35.6 | 284 | Ca2+ ATPase |
 | `g7559.t1`, `g10855.t1`, `g3647.t1` | 29.6 to 30.6 | 888 to 905 | Ca2+ ATPases |
 
@@ -7222,13 +7224,174 @@ diamond blastx -q results/contig_3953.fa -d $HOME/databases/swissprot/diamond/un
     | sort -k1,1n > results/contig_3953_vs_swissprot.tsv
 ```
 
-Of 24 Swiss-Prot best hits, 22 were bacterial proteins, including adjacent genes of the 2-oxoglutarate oxidoreductase (KorA, KorB) and the AtoS/AtoC two component system, a CzcB cation efflux protein, FabG, FabH, DNA polymerase IV, and a copper exporting P-type ATPase. `contig_3953` was therefore a bacterial contig. Bacterial P-type ATPase transcripts from this contig therefore resembled diatom Na+ ATPases at 59 to 75% identity.
+Of 24 Swiss-Prot best hits, 22 were bacterial proteins, including adjacent genes of the 2-oxoglutarate oxidoreductase (KorA, KorB) and the AtoS/AtoC two component system, a CzcB cation efflux protein, FabG, FabH, DNA polymerase IV, and a copper exporting P-type ATPase. `contig_3953` was therefore a bacterial contig, and its P-type ATPase transcripts resembled diatom Na+ ATPases at 59 to 75% identity.
 
 `NODE_2327.p1` and `NODE_2739.p1` had transcript coverage of about 18,600 and 19,700 but aligned only partially and ambiguously (MAPQ 0) to the plastid contigs. Their source, and that of the two unmapped ORFs, remains unresolved.
 
-### 27.11 Interpretation
+### 27.11 Profile HMM screen
 
-The analysis supports the following statements:
+Profile HMMs built from the five query files were used as a second, more sensitive search. The HMMs were placed in `00_hmms/` and their NAME lines were set to the family labels used in the DIAMOND screen:
+
+```bash
+cd ${BASE}/alkaline_transporter_screen/00_hmms
+sed -i 's/^NAME .*/NAME  MrpA/'     selected_MrpA.hmm
+sed -i 's/^NAME .*/NAME  MrpA_ast/' selected_MrpA_ast.hmm
+sed -i 's/^NAME .*/NAME  MrpD/'     selected_MrpD.hmm
+sed -i 's/^NAME .*/NAME  MrpD_ast/' selected_MrpD_ast.hmm
+sed -i 's/^NAME .*/NAME  NaPtype/'  selected_Putative_sodium-transporting_P-type_ATPase.hmm
+```
+
+`hmmsearch` was run against the BRAKER4 proteins, the metatranscriptome ORFs, and six frame translations of the mitochondrial (genetic code 4) and plastid (genetic code 11) contigs, with full sequence and domain E <= 1e-10. Each hit was then classified with the same bitscore ratio rule used in the DIAMOND screen, comparing its best DIAMOND hit to the family sequences with its best Swiss-Prot hit. The SLURM workflow was:
+
+```bash
+#!/bin/bash
+####### Reserve computing resources #############
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=32
+#SBATCH --time=120:00:00
+#SBATCH --mem=100G
+#SBATCH --output=hmm_screen_%j.out
+#SBATCH --error=hmm_screen_%j.err
+####### Run your script #########################
+# Profile HMM screen of the five soda lake transporter families against
+# the Deer Lake diatom genome proteins, metatranscriptome ORFs, and organelle contigs.
+set -euo pipefail
+
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate alk_screen
+
+BASE=/work/ebg_lab/eb/diatom_consortia
+WORK=${BASE}/alkaline_transporter_screen
+HMM_DIR=${WORK}/00_hmms     # folder holding your five .hmm files
+OUT=${WORK}/07_hmm
+
+BRAKER_PEP=${BASE}/metatranscriptomics/BRAKER4/final_annotation_ET/DL_diatom.braker4.ET.proteins.faa
+BRAKER_GFF=${BASE}/metatranscriptomics/BRAKER4/final_annotation_ET/DL_diatom.braker4.ET.gff3
+ORF_PEP=${BASE}/metatranscriptomics/transdecoder_to_braker_ID_bridge/CLEAN_REBUILD_FROM_RAW/01_input/transcriptome_orfs.transdecoder.clean.pep
+MITO=${BASE}/organelle/mito/diatom_candidate_mitochondrion_2contigs.fasta
+PLASTID=${BASE}/organelle/2_chloro/chloroplast_contig_1443_trimmed.fasta
+SPROT=$HOME/databases/swissprot/diamond/uniprot_sprot.dmnd
+CPU=${SLURM_CPUS_PER_TASK:-32}
+
+mkdir -p ${OUT}/{02_hmms,03_targets,04_hits,05_swissprot,06_tables}
+cd ${OUT}
+
+# 1. Combine the five existing family HMMs into one file
+#    (the NAME line of each HMM becomes the family label in the results)
+cat ${HMM_DIR}/*.hmm > 02_hmms/soda_lake_families.hmm
+grep "^NAME" 02_hmms/soda_lake_families.hmm
+
+# 2. Targets: proteins, ORFs, six frame translations of organelle contigs
+seqkit seq -i ${BRAKER_PEP} | sed 's/\*$//' > 03_targets/genome_proteins.faa
+seqkit seq -i ${ORF_PEP}    | sed 's/\*$//' > 03_targets/transcriptome_orfs.faa
+seqkit translate -f 6 -F -T 4  -m 50 -s ${MITO}    | sed '/^>/!s/\*/X/g' > 03_targets/mito_6frame_code4.faa
+seqkit translate -f 6 -F -T 11 -m 50 -s ${PLASTID} | sed '/^>/!s/\*/X/g' > 03_targets/plastid_6frame_code11.faa
+
+# 3. hmmsearch, full sequence E <= 1e-10
+for t in genome_proteins transcriptome_orfs mito_6frame_code4 plastid_6frame_code11; do
+    hmmsearch --cpu ${CPU} -E 1e-10 --domE 1e-10 --noali \
+        --tblout 04_hits/${t}.tbl --domtblout 04_hits/${t}.domtbl \
+        02_hmms/soda_lake_families.hmm 03_targets/${t}.faa > /dev/null
+done
+
+# 4. Best family per target sequence (highest full sequence bitscore)
+for t in genome_proteins transcriptome_orfs mito_6frame_code4 plastid_6frame_code11; do
+    awk '!/^#/ {print $1"\t"$3"\t"$5"\t"$6}' 04_hits/${t}.tbl \
+      | sort -t$'\t' -k1,1 -k4,4gr | awk -F'\t' '!seen[$1]++' \
+      > 04_hits/${t}.best.tsv
+    echo -e "${t}\t$(wc -l < 04_hits/${t}.best.tsv) sequences with a family hit"
+done
+
+# 5. Class check for every HMM hit: best DIAMOND hit to the family sequences
+#    versus best Swiss-Prot hit (same rule as the DIAMOND screen)
+diamond makedb --in ${WORK}/01_db/queries_labelled.faa -d 05_swissprot/families --quiet
+for t in genome_proteins transcriptome_orfs mito_6frame_code4 plastid_6frame_code11; do
+    cut -f1 04_hits/${t}.best.tsv > 05_swissprot/${t}.ids
+    [[ -s 05_swissprot/${t}.ids ]] || continue
+    seqkit grep -f 05_swissprot/${t}.ids 03_targets/${t}.faa > 05_swissprot/${t}.hits.faa
+    diamond blastp -q 05_swissprot/${t}.hits.faa -d 05_swissprot/families -o 05_swissprot/${t}.family.tsv \
+        --more-sensitive -e 1e-5 -k 1 -p ${CPU} --quiet \
+        --outfmt 6 qseqid sseqid pident length bitscore
+    diamond blastp -q 05_swissprot/${t}.hits.faa -d ${SPROT} -o 05_swissprot/${t}.sprot.tsv \
+        --more-sensitive -e 1e-5 -k 1 -p ${CPU} --quiet \
+        --outfmt 6 qseqid pident length bitscore stitle
+done
+
+# 6. Contig of each BRAKER4 protein
+awk -F'\t' '$3=="mRNA" || $3=="transcript" {
+    split($9,a,";"); for(i in a) if(a[i] ~ /^ID=/){id=a[i]; sub(/^ID=/,"",id)}
+    print id"\t"$1 }' ${BRAKER_GFF} > 06_tables/braker_transcript_contig.tsv
+
+# 7. One summary table per target set
+python3 ${WORK}/scripts/52_summarize_hmm_hits.py --outdir ${OUT}
+
+echo "Finished: $(date)"
+```
+
+The summary script is:
+
+```text
+scripts/52_summarize_hmm_hits.py
+```
+
+Outputs:
+
+```text
+07_hmm/06_tables/genome_proteins_hmm_hits.tsv
+07_hmm/06_tables/transcriptome_orfs_hmm_hits.tsv
+07_hmm/06_tables/mito_6frame_code4_hmm_hits.tsv
+07_hmm/06_tables/plastid_6frame_code11_hmm_hits.tsv
+07_hmm/06_tables/hmm_summary.txt
+```
+
+| Target | Sequences with an HMM hit | Closer to family | Ambiguous | Closer to Swiss-Prot |
+| --- | ---: | ---: | ---: | ---: |
+| BRAKER4 proteins | 23 | 6 | 1 | 16 |
+| Metatranscriptome ORFs | 191 | 70 | 11 | 109 |
+| Mitochondrial contigs, six frames | 6 | 0 | 0 | 6 |
+| Plastid contig, six frames | 0 | 0 | 0 | 0 |
+
+One ORF (MrpD) had no DIAMOND hit to the family sequences and was not classified.
+
+All mitochondrial hits were closer to Swiss-Prot complex I subunits. The six BRAKER4 proteins closer to a family were `g13879` and `g13880` on `contig_5605`, `g6982`, `g6983`, and `g6984` on `contig_3008`, and `g7946` on `contig_3500`, all on contigs with bacterial gene content (Section 27.8). `g6984` (MnhA2) is part of the Mrp cluster on `contig_3008` and passed the HMM threshold with a low score (43.2). The ambiguous protein was the Ca2+ ATPase `g2972` on `contig_1844`.
+
+The parent transcripts of the 81 ORFs classified as closer to a family or ambiguous were mapped to the whole assembly:
+
+```bash
+awk -F'\t' 'NR>1 && $11!="closer to Swiss-Prot" {print $1}' 07_hmm/06_tables/transcriptome_orfs_hmm_hits.tsv \
+  | sed 's/\.p[0-9]*$//' | sort -u | sed 's/^/^/; s/$/(_|\\s|$)/' > 07_hmm/fam_transcripts.pat
+seqkit grep -r -f 07_hmm/fam_transcripts.pat \
+  ${BASE}/metatranscriptomics/new_results/spades/spades.transcripts.fa > 07_hmm/fam_transcripts.fa
+
+minimap2 -x splice:hq -t 8 --secondary=no \
+  ${BASE}/MAGS_guppy/1_sr_pypolca_output/pypolca_corrected.fasta \
+  07_hmm/fam_transcripts.fa 2>/dev/null > 07_hmm/fam_transcripts.paf
+
+sort -k1,1 -k10,10nr 07_hmm/fam_transcripts.paf | awk '!s[$1]++' \
+ | awk -F'\t' 'NR==FNR{t[$1]=$2; next} {print $1"\t"$6"\t"t[$6]"\t"$10"/"$2"\t"$12}' \
+   ${BASE}/hic_bwa_separate_reads/03_tables/whole_assembly_contig_type_map.tsv - \
+   > 07_hmm/fam_transcripts_contigs.tsv
+```
+
+```text
+Transcripts searched                     80
+Mapped to contigs outside the diatom bin 50
+Mapped to diatom bin contigs              3
+Not mapped                               27
+```
+
+| Transcript ORF | Contig | Matched bases / length | MAPQ | Family | Family identity (%) | Swiss-Prot hit | Verdict |
+| --- | --- | --- | ---: | --- | ---: | --- | --- |
+| `NODE_1068.p1` | `contig_1844` | 4,264 / 4,771 | 60 | NaPtype | 28.7 | Calcium-transporting ATPase 1 | ambiguous |
+| `NODE_2327.p1` | `contig_4315` | 519 / 3,621 | 0 | NaPtype | 39.1 | Probable cation-transporting ATPase F | closer to family |
+| `NODE_2739.p1` | `contig_4315` | 519 / 3,427 | 0 | NaPtype | 38.5 | Probable cation-transporting ATPase F | closer to family |
+
+`NODE_1068.p1` was the transcript of the Ca2+ ATPase `g2972`. `NODE_2327.p1` and `NODE_2739.p1` were the highly covered transcripts identified in Section 27.10; only about 15% of each transcript aligned, ambiguously, to the plastid candidate `contig_4315`, and their source remains unresolved. The profile HMM screen therefore identified no family member among genes of eukaryotic contigs beyond those found by the DIAMOND screen.
+
+### 27.12 Interpretation
+
+The analysis supports the following statements, which were reached independently by the DIAMOND and profile HMM searches:
 
 ```text
 No homolog of the Mrp-type Na+/H+ antiporter was detected among genes of eukaryotic
@@ -7258,6 +7421,5 @@ the taxonomic identity of the bacterial population carrying the transporters
 the origin of four metatranscriptome ORFs with 59 to 75% identity to diatom Na+ ATPases
 whether contigs with bacterial gene content derive from bacteria or from diatom chromosomes
 ```
-
 
 </details>
