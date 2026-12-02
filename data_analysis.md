@@ -7072,7 +7072,7 @@ done
 | `contig_4445` | 167,154 | complex I cluster: NuoF, NuoD, NuoG, NuoM, NuoJ, NuoN | HtpG, ribonuclease J, sigma 54, XerD, Trk potassium uptake |
 | `contig_5605` | 110,151 | `g13879`, `g13880` (cation-transporting ATPase F) | NhaP2, outer membrane porin F, DksA, DNA polymerase I, catalase-peroxidase, MgtE |
 
-The four contigs carried bacterial ribosomal proteins, RNA polymerase subunits, flagellar and cell envelope genes, and complete bacterial operons, and most gene models had one exon. They were therefore interpreted as bacterial contigs assigned to the diatom bin rather than as horizontally transferred genes within diatom chromosomes. Several neighbouring genes carried Rickettsia type names (RP423, RP382, RP871, RC0549, RC0048, RF_0338). Because Rickettsiales hits were counted as mitochondria derived during MetaEuk contig classification (Section 7), this may explain their assignment to the diatom bin; this has not been tested.
+The four contigs carried bacterial ribosomal proteins, RNA polymerase subunits, flagellar and cell envelope genes, and complete bacterial operons, with no eukaryotic genes among the neighbours listed. They were therefore treated as contigs with bacterial gene content and excluded from conclusions about the diatom. Their origin, bacterial contigs assigned to the diatom bin or bacterial gene clusters within diatom chromosomes, was not resolved; exon counts of BRAKER4 models (28 to 55% multi exon, compared with 46% across the bin) did not discriminate between the two. Several neighbouring genes carried Rickettsia type names (RP423, RP382, RP871, RC0549, RC0048, RF_0338). Because Rickettsiales hits were counted as mitochondria derived during MetaEuk contig classification (Section 7), this may explain their assignment to the diatom bin; this has not been tested.
 
 Two other properties were inspected and were not informative:
 
@@ -7092,7 +7092,7 @@ awk -F'\t' 'NR==1 || $2=="contig_5692"' $TABLE | cut -f1,2,5,6 | column -t -s $'
 grep -w contig_5692 ${BASE}/hic_bwa_separate_reads/03_tables/whole_assembly_contig_type_map.tsv
 ```
 
-Its 20 gene models included the chromosomal replication initiator DnaA, transcription repair coupling factor, diaminopimelate epimerase, MtaB, an OmpA like protein, an LptC related protein, a type IV pilin N terminal methylation site protein, Fic family proteins, a DDE transposase, and an integrase, together with two Rickettsia type proteins (R00383, RP505). `contig_5692` was therefore a fifth bacterial contig in the diatom bin. It carried no transporter of the five query families.
+Its 20 gene models included the chromosomal replication initiator DnaA, transcription repair coupling factor, diaminopimelate epimerase, MtaB, an OmpA like protein, an LptC related protein, a type IV pilin N terminal methylation site protein, Fic family proteins, a DDE transposase, and an integrase, together with two Rickettsia type proteins (R00383, RP505). `contig_5692` was therefore a fifth contig with bacterial gene content in the diatom bin. It carried no transporter of the five query families.
 
 ### 27.9 Search of the query families against UniProtKB Bacillariophyta
 
@@ -7240,13 +7240,13 @@ diatom genome. The diatom encoded a diatom type Na+ P-type ATPase (g12673), whic
 65% identity with diatom Na+ ATPases over its full length but only about 28% identity over
 about 200 aa with the soda lake family (E about 1e-6).
 
-Both soda lake transporters were encoded on bacterial contigs of the consortium, and the
+Both soda lake transporters were encoded on contigs with bacterial gene content, and the
 P-type ATPase on contig_5605 (g13879) was transcribed (Average_TPM 366).
 ```
 
 Preferred manuscript wording:
 
-> Homologs of the Mrp-type Na+/H+ antiporter and the Na+ transporting P-type ATPase associated with alkaliphily in soda lake bacteria were not detected in the Deer Lake *Nitzschia* genome. The diatom encoded a diatom type Na+ transporting P-type ATPase, whereas both soda lake transporters were encoded and transcribed by associated bacteria.
+> Homologs of the Mrp-type Na+/H+ antiporter and the Na+ transporting P-type ATPase associated with alkaliphily in soda lake bacteria were not detected in the Deer Lake *Nitzschia* genome. The diatom encoded and transcribed a diatom type Na+ transporting P-type ATPase, whereas close homologs of both soda lake transporters were found on contigs with bacterial gene content.
 
 The analysis does not establish:
 
@@ -7254,8 +7254,8 @@ The analysis does not establish:
 biological absence from the diatom (the assembly is ~86% complete by BUSCO)
 that g12673 performs a role in alkaline adaptation
 the taxonomic identity of the bacterial population carrying the transporters
-the origin of the metatranscriptome ORFs with 59 to 75% identity to diatom Na+ ATPases
+the origin of four metatranscriptome ORFs with 59 to 75% identity to diatom Na+ ATPases
+whether contigs with bacterial gene content derive from bacteria or from diatom chromosomes
 ```
-
 
 </details>
