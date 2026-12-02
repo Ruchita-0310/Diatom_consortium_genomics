@@ -7184,6 +7184,5 @@ the taxonomic identity of the bacterial population carrying the transporters
 the origin of the metatranscriptome ORFs with 59 to 75% identity to diatom Na+ ATPases
 ```
 
-The detection of bacterial contigs in the `18_diatom` bin also affects analyses built on that bin (Sections 13, 18, 19, and 21). A contamination screen of the diatom bin is recommended before final gene counts are reported.
 
 </details>
