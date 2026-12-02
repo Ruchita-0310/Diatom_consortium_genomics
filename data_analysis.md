@@ -7231,12 +7231,13 @@ Of 24 Swiss-Prot best hits, 22 were bacterial proteins, including adjacent genes
 The analysis supports the following statements:
 
 ```text
-No homolog of the Mrp-type Na+/H+ antiporter was detected in the Deer Lake Nitzschia
-nuclear, mitochondrial, or plastid genome. Diatom proteins similar to the Mrp families were
-mitochondrial complex I subunits, as in other diatoms in UniProtKB.
+No homolog of the Mrp-type Na+/H+ antiporter was detected among genes of eukaryotic
+contigs or in the mitochondrial or plastid contigs of the Deer Lake Nitzschia assembly.
+Diatom proteins similar to the Mrp families were mitochondrial complex I subunits, as in
+other diatoms in UniProtKB.
 
-No homolog of the soda lake bacterial Na+ transporting P-type ATPase was detected in the
-diatom genome. The diatom encoded a diatom type Na+ P-type ATPase (g12673), which shared
+No homolog of the soda lake bacterial Na+ transporting P-type ATPase was detected among
+genes of eukaryotic contigs. The diatom encoded a diatom type Na+ P-type ATPase (g12673), which shared
 65% identity with diatom Na+ ATPases over its full length but only about 28% identity over
 about 200 aa with the soda lake family (E about 1e-6).
 
@@ -7246,7 +7247,7 @@ P-type ATPase on contig_5605 (g13879) was transcribed (Average_TPM 366).
 
 Preferred manuscript wording:
 
-> Homologs of the Mrp-type Na+/H+ antiporter and the Na+ transporting P-type ATPase associated with alkaliphily in soda lake bacteria were not detected in the Deer Lake *Nitzschia* genome. The diatom encoded and transcribed a diatom type Na+ transporting P-type ATPase, whereas close homologs of both soda lake transporters were found on contigs with bacterial gene content.
+> Close homologs of the Mrp-type Na+/H+ antiporter and the Na+ transporting P-type ATPase associated with alkaliphily in soda lake bacteria were found only on contigs that also carried bacterial ribosomal protein, RNA polymerase, and flagellar genes, and not among genes of eukaryotic contigs of the Deer Lake *Nitzschia* assembly. The diatom encoded and transcribed a diatom type Na+ transporting P-type ATPase.
 
 The analysis does not establish:
 
@@ -7257,5 +7258,7 @@ the taxonomic identity of the bacterial population carrying the transporters
 the origin of four metatranscriptome ORFs with 59 to 75% identity to diatom Na+ ATPases
 whether contigs with bacterial gene content derive from bacteria or from diatom chromosomes
 ```
+
+Gene models on contigs with bacterial gene content in the `18_diatom` bin are also present in analyses built on that bin (Sections 13, 18, 19, and 21).
 
 </details>
